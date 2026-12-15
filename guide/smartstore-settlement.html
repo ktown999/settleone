@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트스토어 정산 구조 — 판매수수료 2.73%와 주문관리수수료 1.947%의 차이</title>
+<meta name="description" content="스마트스토어 판매수수료(2.73%, 부가세 별도)와 네이버페이 주문관리수수료(1.947~3.63%, 부가세 포함)는 기준 금액이 다릅니다. 2025년 6월 개편과 10월 인하를 반영한 계산 예시와 실무 함정을 정리했습니다.">
+<link rel="canonical" href="https://jeongsanhanjang.example/guide/smartstore-settlement.html">
+<meta name="theme-color" content="#0e7c66">
+<meta property="og:title" content="스마트스토어 정산 구조: 두 수수료의 기준이 다릅니다">
+<meta property="og:description" content="판매수수료는 상품 금액, 주문관리수수료는 결제 금액 기준. 부가세 포함·별도도 다릅니다.">
+<meta property="og:image" content="../assets/img/og-cover.png">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"스마트스토어 수수료는 총 몇 퍼센트인가요?","acceptedAnswer":{"@type":"Answer","text":"판매수수료 2.73%(부가세 별도, 정산 시 3%)에 매출 등급별 주문관리수수료 1.947~3.63%(부가세 포함)가 더해집니다. 영세 등급·네이버 유입 기준으로 실효 약 4.9%입니다."}},
+{"@type":"Question","name":"배송비에도 수수료가 붙나요?","acceptedAnswer":{"@type":"Answer","text":"주문관리수수료는 고객이 결제한 금액(상품가+배송비)에 부과됩니다. 판매수수료는 상품 금액에 부과되는 것이 일반적입니다."}},
+{"@type":"Question","name":"마케팅 링크로 유입되면 수수료가 줄어드나요?","acceptedAnswer":{"@type":"Answer","text":"네. 판매자가 발급한 마케팅 링크로 유입된 주문은 판매수수료가 0.91%(정산 1%)로 낮아집니다. 주문관리수수료는 그대로 적용됩니다."}}]}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">정</span><span>정산한장</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="../index.html">계산기</a>
+      <a href="smartstore-settlement.html" aria-current="page">스마트스토어</a>
+      <a href="coupang-settlement.html">쿠팡</a>
+      <a href="vat-reserve.html">부가세</a>
+      <a href="monthly-pl.html">월 손익</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="화면 테마 바꾸기">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article narrow">
+  <p class="updated">요율 확인 2026-12-16 · 근거: 네이버 스마트스토어 고객센터</p>
+  <h1>스마트스토어 정산: 두 수수료의 기준이 다릅니다</h1>
+  <p class="lede">스마트스토어 정산에서 빠지는 수수료는 하나가 아니라 두 개입니다. <b>판매수수료</b>는 상품 금액에, <b>주문관리수수료</b>는 결제 금액에 붙습니다. 하나는 부가세 별도 표기, 다른 하나는 부가세 포함 표기입니다. 이 차이를 놓치면 같은 상품도 정산액이 계속 어긋납니다.</p>
+
+  <div class="card card-pad mt2" data-widget="smartstore">
+    <h3 class="mt0">바로 계산해 보기</h3>
+    <div class="row">
+      <div class="field"><label for="w-price">판매가</label><div class="input-wrap"><input id="w-price" inputmode="numeric" data-w="price" value="29,900"><span class="unit">원</span></div></div>
+      <div class="field"><label for="w-ship">배송비(고객 부담)</label><div class="input-wrap"><input id="w-ship" inputmode="numeric" data-w="shipping" value="3,000"><span class="unit">원</span></div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="w-sale">판매수수료 유형</label>
+        <select id="w-sale" data-w="saleType">
+          <option value="shop">스마트스토어 · 네이버 유입 (2.73%)</option>
+          <option value="shop_mkt">스마트스토어 · 마케팅 링크 (0.91%)</option>
+          <option value="brand">브랜드스토어 · 네이버 유입 (3.64%)</option>
+          <option value="brand_mkt">브랜드스토어 · 마케팅 링크 (1.82%)</option>
+        </select>
+      </div>
+      <div class="field"><label for="w-grade">매출 등급</label>
+        <select id="w-grade" data-w="grade">
+          <option value="zero">영세 · 3억 이하 (1.947%)</option>
+          <option value="small1">중소1 · 3~5억 (2.563%)</option>
+          <option value="small2">중소2 · 5~10억 (2.728%)</option>
+          <option value="small3">중소3 · 10~30억 (3.003%)</option>
+          <option value="general">일반 · 30억 초과 (3.63%)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card" data-w-out style="box-shadow:none"></div>
+    <p class="hint mb0">부가세는 빼고 정산액만 계산합니다. 부가세까지 반영한 순이익은 <a href="../index.html#item">계산기</a>에서 확인하세요.</p>
+  </div>
+
+  <h2>1. 2025년 6월에 무엇이 바뀌었나</h2>
+  <p>2025년 6월 2일 결제분부터 스마트스토어 수수료 체계가 <b>판매수수료 + 주문관리수수료</b> 2층 구조로 바뀌었습니다. 기존의 ‘네이버쇼핑 매출연동수수료 2%’는 폐지되고 판매수수료로 통합됐습니다. 2025년 10월 1일에는 영세·중소 등급의 주문관리수수료가 0.02~0.03%p 인하됐습니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구분</th><th class="num">표기 요율(부가세 별도)</th><th class="num">정산 적용(부가세 포함)</th><th>기준 금액</th></tr></thead>
+      <tbody>
+        <tr><td>스마트스토어 판매수수료</td><td class="num">2.73%</td><td class="num">3%</td><td>상품 금액</td></tr>
+        <tr><td>스마트스토어 마케팅 링크</td><td class="num">0.91%</td><td class="num">1%</td><td>상품 금액</td></tr>
+        <tr><td>브랜드스토어 판매수수료</td><td class="num">3.64%</td><td class="num">4%</td><td>상품 금액</td></tr>
+        <tr><td>브랜드스토어 마케팅 링크</td><td class="num">1.82%</td><td class="num">2%</td><td>상품 금액</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tiny muted">표기 요율은 소수점 셋째자리에서 올림한 값이라 실제 계산값과 1원 안팎 차이가 날 수 있습니다. 정산에서는 부가세 포함 요율이 적용됩니다.</p>
+
+  <h3>주문관리수수료(네이버페이) 등급표</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>등급</th><th>연매출 기준</th><th class="num">요율(부가세 포함)</th></tr></thead>
+      <tbody>
+        <tr><td>영세</td><td>3억원 이하</td><td class="num">1.947%</td></tr>
+        <tr><td>중소1</td><td>3억~5억원</td><td class="num">2.563%</td></tr>
+        <tr><td>중소2</td><td>5억~10억원</td><td class="num">2.728%</td></tr>
+        <tr><td>중소3</td><td>10억~30억원</td><td class="num">3.003%</td></tr>
+        <tr><td>일반</td><td>30억원 초과</td><td class="num">3.63%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tiny muted">2025년 10월 인하 반영값입니다. 일부 계산기는 인하 전 값(영세 1.98%)을 아직 씁니다. 내 등급과 실제 요율은 스마트스토어센터 → 정산관리 → 나의 수수료 정보에서 확인하세요.</p>
+
+  <h2>2. 29,900원 상품, 배송비 3,000원이면 얼마 들어오나</h2>
+  <p>영세 등급, 네이버 유입 기준입니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>항목</th><th class="num">계산</th><th class="num">금액</th></tr></thead>
+      <tbody>
+        <tr><td>결제 금액</td><td class="num">29,900 + 3,000</td><td class="num">32,900원</td></tr>
+        <tr><td>판매수수료</td><td class="num">29,900 × 2.73% × 1.1</td><td class="num">-898원</td></tr>
+        <tr><td>주문관리수수료</td><td class="num">32,900 × 1.947%</td><td class="num">-641원</td></tr>
+        <tr><td><b>정산 예정액</b></td><td class="num">32,900 − 1,539</td><td class="num"><b>31,361원</b></td></tr>
+        <tr><td>실효 수수료율</td><td class="num">1,539 ÷ 32,900</td><td class="num">4.68%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>원가 12,000원, 실제 택배비 3,000원, 포장 500원이라면 남는 돈은 <b>15,666원</b>입니다. 여기서 부가세 예수금(일반과세자 기준 약 1,760원)을 빼면 실제로 내 몫이 되는 돈은 <b>13,906원</b>입니다. 마진율로 보면 매출(공급가액)의 약 46%입니다.</p>
+
+  <h2>3. 자주 틀리는 세 가지</h2>
+  <ol>
+    <li><b>부가세를 두 번 계산합니다.</b> 판매수수료 요율은 부가세 별도(×1.1)이고, 주문관리수수료 요율은 이미 부가세 포함입니다. 둘 다 1.1을 곱하면 3%대로 과대 계산됩니다.</li>
+    <li><b>배송비 기준을 섞습니다.</b> 판매수수료는 상품 금액, 주문관리수수료는 결제 금액 기준입니다. 무료배송 상품은 차이가 없지만, 배송비가 붙는 상품은 500~1,000원씩 어긋납니다.</li>
+    <li><b>등급을 잘못 넣습니다.</b> 등급은 국세청 신고 매출 기준으로 반기마다 재산정됩니다. 작년 매출로 올해 요율을 넣으면 정산서와 또 어긋납니다.</li>
+  </ol>
+
+  <h2>4. 정산액이 예상과 다를 때</h2>
+  <p>수수료 계산이 맞는데도 입금액이 다르면 대개 다음 중 하나입니다. 판매자 부담 쿠폰·할인, 반품·취소, 정산 보류금, 빠른정산 이용료, 그리고 수수료에 붙은 부가세의 매입세액 처리입니다. 주문 단위로 기대값과 입금액을 나란히 놓고 보면 원인이 한눈에 보입니다. <a href="../index.html#reconcile">정산 대조</a>에 정산내역 CSV를 넣어 확인해 보세요. 파일은 브라우저 밖으로 나가지 않습니다.</p>
+
+  <h2>자주 묻는 질문</h2>
+  <details class="card card-pad mb2"><summary><b>수수료 합계는 대략 몇 %인가요?</b></summary><p class="mt1 mb0">영세 등급·네이버 유입이면 2.73×1.1 + 1.947 ≈ 4.95%입니다. 일반 등급이면 약 6.4%까지 올라갑니다.</p></details>
+  <details class="card card-pad mb2"><summary><b>마케팅 링크를 쓰면 얼마나 줄어드나요?</b></summary><p class="mt1 mb0">판매수수료가 2.73%→0.91%로 내려가 정산액이 결제 금액의 약 1.8%p 늘어납니다. 30,000원 상품이면 약 540원입니다. 블로그·SNS·유튜브 설명란에 링크를 두는 이유입니다.</p></details>
+  <details class="card card-pad"><summary><b>이 계산기를 장부에 그대로 써도 되나요?</b></summary><p class="mt1 mb0">의사결정용 추정치입니다. 세무 신고는 실제 정산서와 세금계산서를 기준으로 하세요. 정산 구조와 무관하게, 신고는 매출·매입 증빙으로 합니다.</p></details>
+
+  <p class="mt3"><a class="btn" href="../index.html#item">내 상품으로 계산하기</a></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="바닥글 메뉴"><a href="../index.html">계산기</a><a href="../about.html">소개</a><a href="../privacy.html">개인정보</a><a href="../terms.html">이용약관</a></nav>
+    <div class="disclaimer">요율과 계산 결과는 공개 자료 기반 참고값입니다. 실제 정산은 스마트스토어센터 정산 내역이 우선합니다. 요율 확인일 2026-12-16.</div>
+  </div>
+</footer>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/widget.js"></script>
+<script>document.getElementById('themeToggle').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme');document.documentElement.setAttribute('data-theme',c==='dark'?'light':'dark');try{localStorage.setItem('settleone.v1.theme',c==='dark'?'light':'dark')}catch(e){}});try{var t=localStorage.getItem('settleone.v1.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</body>
+</html>

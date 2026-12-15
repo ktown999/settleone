@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정산한장 — 마켓 수수료·부가세·월 손익을 한 장으로 (2026 요율)</title>
+<meta name="description" content="판매 1건의 실수령액과 마진, 채널별 수수료 비교, 월 손익·손익분기, 부가세 예수금, 정산내역 CSV 대조까지. 브라우저에서만 계산되고 파일은 서버로 전송되지 않습니다. 요율 출처와 기준일을 함께 표시합니다.">
+<link rel="canonical" href="https://jeongsanhanjang.example/">
+<meta name="theme-color" content="#0e7c66">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정산한장">
+<meta property="og:title" content="정산한장 — 마켓 수수료·부가세·월 손익을 한 장으로">
+<meta property="og:description" content="정산 예정액과 실제 입금액이 왜 다른지, 부가세로 얼마를 떼어 둬야 하는지. 한 화면에서 확인하세요.">
+<meta property="og:image" content="assets/img/og-cover.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "정산한장",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any (웹 브라우저)",
+      "inLanguage": "ko",
+      "description": "온라인 셀러와 소상공인을 위한 정산·마진·부가세 계산 도구. 판매 1건 정산, 채널별 비교, 월 손익과 손익분기, 정산내역 CSV 대조를 제공한다.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "featureList": [
+        "판매 1건 실수령액·마진 계산",
+        "채널별 수수료 비교",
+        "월 손익·손익분기 매출 계산",
+        "부가세 예수금(일반·간이과세) 계산",
+        "정산내역 CSV 대조"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "정산 예정액과 실제 입금액이 왜 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "판매수수료·결제수수료 외에 반품·취소, 판매자 부담 쿠폰, 정산 보류금, 빠른정산 이용료, 월 서비스 이용료가 추가로 차감되거나, 반대로 수수료 부가세를 매입세액으로 돌려받기 때문입니다. 정산한장의 CSV 대조 기능으로 주문별 기대 정산액과 실제 입금액의 차이를 확인할 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "부가세 예수금은 얼마를 떼어 둬야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일반과세자는 매출세액(공급대가÷1.1×10%)에서 매입세액을 뺀 금액을 예수금으로 잡습니다. 간이과세자는 공급대가×업종별 부가가치율×10%에서 매입액의 0.5%를 뺀 금액입니다. 연 공급대가 4,800만원 미만 간이과세자는 납부가 면제되지만 신고는 해야 합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "쿠팡 수수료에 부가세가 붙나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "쿠팡 마켓플레이스 판매수수료는 카테고리별 4~10.9%로 부가세 별도 표기입니다. 정산에서는 표기 요율에 10%를 더한 금액이 차감됩니다(예: 10% → 실제 11%). 결제수수료는 별도로 부과하지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 매출 데이터가 서버로 전송되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 모든 계산과 CSV 분석은 사용자의 브라우저 안에서만 처리됩니다. 파일 업로드나 회원가입이 없으며, 저장한 값은 브라우저 저장소에 남습니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">정</span><span>정산한장</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html" aria-current="page">계산기</a>
+      <a href="guide/smartstore-settlement.html">스마트스토어</a>
+      <a href="guide/coupang-settlement.html">쿠팡</a>
+      <a href="guide/vat-reserve.html">부가세</a>
+      <a href="guide/monthly-pl.html">월 손익</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="화면 테마 바꾸기" title="라이트/다크 전환">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="eyebrow"><span aria-hidden="true">●</span> 2026년 12월 요율 확인 · 출처 표시</div>
+    <h1>매달 정산·수수료·부가세를 한 장으로 끝냅니다</h1>
+    <p class="lede">
+      “이거 팔면 얼마 남지?”, “정산이 왜 이렇게 적게 들어왔지?”, “부가세로 얼마를 남겨야 하지?” —
+      셀러와 매장 사장님이 매달 반복하는 이 세 가지 질문을 한 화면에서 계산합니다.
+      회원가입 없이, 파일은 브라우저 밖으로 나가지 않습니다.
+    </p>
+    <div class="hero-badges">
+      <span class="badge"><span class="dot"></span>무료 · 설치 없음</span>
+      <span class="badge"><span class="dot"></span>CSV는 브라우저에서만 처리</span>
+      <span class="badge"><span class="dot warn"></span>요율은 직접 수정 가능</span>
+    </div>
+  </section>
+
+  <section class="wrap section" id="app">
+    <div class="card">
+      <div class="card-pad" style="padding-bottom:0">
+        <div class="tabs" role="tablist" aria-label="계산 도구 선택">
+          <button role="tab" id="tab-item" aria-selected="true" aria-controls="panel-item" data-tab="item" type="button">① 한 건 정산</button>
+          <button role="tab" id="tab-compare" aria-selected="false" aria-controls="panel-compare" data-tab="compare" type="button">② 채널 비교</button>
+          <button role="tab" id="tab-monthly" aria-selected="false" aria-controls="panel-monthly" data-tab="monthly" type="button">③ 월 손익</button>
+          <button role="tab" id="tab-reconcile" aria-selected="false" aria-controls="panel-reconcile" data-tab="reconcile" type="button">④ 정산 대조</button>
+        </div>
+      </div>
+
+      <!-- ① 한 건 정산 -->
+      <div class="tabpanel card-pad" id="panel-item" role="tabpanel" aria-labelledby="tab-item">
+        <div class="split">
+          <form id="itemForm" autocomplete="off" novalidate>
+            <div class="field">
+              <label for="itemChannel">판매 채널</label>
+              <select id="itemChannel" data-bind="channelId"></select>
+              <p class="hint" id="itemChannelHint"></p>
+            </div>
+
+            <div id="smartstoreOpts" class="row hidden">
+              <div class="field">
+                <label for="ssSaleType">판매수수료 유형 <span class="chip">부가세 별도</span></label>
+                <select id="ssSaleType" data-bind="saleType"></select>
+              </div>
+              <div class="field">
+                <label for="ssGrade">매출 등급 <span class="chip">부가세 포함</span></label>
+                <select id="ssGrade" data-bind="grade"></select>
+              </div>
+            </div>
+
+            <div id="coupangOpts" class="field hidden">
+              <label for="cpCategory">쿠팡 카테고리 <span class="chip">부가세 별도</span></label>
+              <select id="cpCategory" data-bind="category"></select>
+            </div>
+
+            <div id="customFees" class="field hidden">
+              <div class="label">수수료 항목 <span class="chip">직접 입력</span></div>
+              <div id="customFeeRows"></div>
+              <button type="button" class="btn ghost small mt1" id="addFeeBtn">+ 수수료 항목 추가</button>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="price">판매가</label>
+                <div class="input-wrap"><input id="price" data-bind="price" inputmode="numeric" value="29,900"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="shipping">배송비 <small class="muted">(고객 부담)</small></label>
+                <div class="input-wrap"><input id="shipping" data-bind="shipping" inputmode="numeric" value="3,000"><span class="unit">원</span></div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="cost">상품 원가</label>
+                <div class="input-wrap"><input id="cost" data-bind="cost" inputmode="numeric" value="12,000"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="sellerShipping">실제 배송비 <small class="muted">(내가 내는)</small></label>
+                <div class="input-wrap"><input id="sellerShipping" data-bind="sellerShipping" inputmode="numeric" value="3,000"><span class="unit">원</span></div>
+              </div>
+            </div>
+
+            <div class="row-3">
+              <div class="field">
+                <label for="packaging">포장·부자재</label>
+                <div class="input-wrap"><input id="packaging" data-bind="packaging" inputmode="numeric" value="500"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="adCost">주문당 광고비</label>
+                <div class="input-wrap"><input id="adCost" data-bind="adCost" inputmode="numeric" value="0"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="returnRate">반품률</label>
+                <div class="input-wrap"><input id="returnRate" data-bind="returnRate" inputmode="decimal" value="3"><span class="unit">%</span></div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="vatRegime">부가세 과세 유형</label>
+                <select id="vatRegime" data-bind="vatRegime"></select>
+              </div>
+              <div class="field" id="simpleRateField" hidden>
+                <label for="valueRate">업종(부가가치율)</label>
+                <select id="valueRate" data-bind="valueRate"></select>
+              </div>
+            </div>
+
+            <div class="btn-row mt2">
+              <button class="btn" type="button" id="saveScenario">이 설정 저장</button>
+              <button class="btn ghost" type="button" id="shareScenario">링크로 공유</button>
+              <button class="btn ghost" type="button" id="resetScenario">초기화</button>
+            </div>
+
+            <div class="card" style="background:var(--panel-2);padding:14px 16px;margin-top:16px">
+              <div class="tiny muted mb1" style="font-weight:650">예시로 시작하기</div>
+              <div class="btn-row">
+                <button class="btn ghost small" type="button" data-preset="smartstore-new">스마트스토어 신상품</button>
+                <button class="btn ghost small" type="button" data-preset="coupang-free">쿠팡 무료배송</button>
+                <button class="btn ghost small" type="button" data-preset="offline">오프라인 매장 카드</button>
+              </div>
+            </div>
+
+            <details class="source" style="margin-top:14px">
+              <summary>이 화면의 계산 순서</summary>
+              <ol class="tiny" style="margin:8px 0 0">
+                <li>결제 금액 = 판매가 + 고객 부담 배송비</li>
+                <li>수수료 = 채널별 요율(부가세 포함·별도 구분) × 기준 금액</li>
+                <li>비용 = 원가 + 실제 배송비 + 포장 + 주문당 광고비</li>
+                <li>반품 손실 = 반품률 × (왕복 배송비 + 포장)</li>
+                <li>부가세 예수금 = 매출세액 − 매입세액(일반) 또는 공급대가×부가가치율×10%−매입 0.5%(간이)</li>
+                <li>남는 돈 = 정산액 − 비용 − 반품 손실 − 부가세 예수금</li>
+              </ol>
+            </details>
+          </form>
+
+          <div class="card result-card" aria-live="polite">
+            <div class="kpi-hero" id="itemHero">
+              <div class="label">한 건 팔면, 부가세까지 떼고 남는 돈</div>
+              <div class="value tnum" id="itemProfit">—</div>
+              <div class="sub" id="itemProfitSub">—</div>
+            </div>
+            <div class="mini-kpis mt2">
+              <div class="mini-kpi">
+                <div class="label">마켓 정산 예정액</div>
+                <div class="value tnum" id="itemPayout">—</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="label">수수료 합계 <span id="itemFeeRate" class="muted tiny"></span></div>
+                <div class="value tnum" id="itemFee">—</div>
+              </div>
+            </div>
+            <div class="chart" id="itemChart"></div>
+            <ul class="kpi-list" id="itemList"></ul>
+            <div class="card-pad" style="padding-top:0">
+              <div class="note" id="itemNote"></div>
+              <div class="row">
+                <div class="field mb0">
+                  <label for="targetMargin">목표 마진율</label>
+                  <div class="input-wrap"><input id="targetMargin" inputmode="decimal" value="20"><span class="unit">%</span></div>
+                </div>
+                <div class="field mb0">
+                  <span class="label">필요 판매가</span>
+                  <div class="mini-kpi" style="padding:9px 12px"><div class="value tnum" id="itemTargetPrice">—</div></div>
+                </div>
+              </div>
+              <p class="hint mt1" id="itemBep"></p>
+              <details class="source">
+                <summary>수수료 요율 출처와 기준일</summary>
+                <div id="itemSources"></div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 채널 비교 -->
+      <div class="tabpanel card-pad" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <p class="muted" style="margin-top:0">같은 상품을 어디서 파는 게 유리한지 정산액과 순이익으로 비교합니다. 요율은 각 채널 기본값(수정 가능)입니다.</p>
+        <div class="split">
+          <form id="compareForm" autocomplete="off">
+            <div class="row">
+              <div class="field">
+                <label for="cPrice">판매가</label>
+                <div class="input-wrap"><input id="cPrice" data-cbind="price" inputmode="numeric" value="29,900"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="cShipping">배송비 <small class="muted">(고객 부담)</small></label>
+                <div class="input-wrap"><input id="cShipping" data-cbind="shipping" inputmode="numeric" value="3,000"><span class="unit">원</span></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="cCost">상품 원가</label>
+                <div class="input-wrap"><input id="cCost" data-cbind="cost" inputmode="numeric" value="12,000"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="cSellerShipping">실제 배송비</label>
+                <div class="input-wrap"><input id="cSellerShipping" data-cbind="sellerShipping" inputmode="numeric" value="3,000"><span class="unit">원</span></div>
+              </div>
+            </div>
+            <div class="row-3">
+              <div class="field">
+                <label for="cPackaging">포장</label>
+                <div class="input-wrap"><input id="cPackaging" data-cbind="packaging" inputmode="numeric" value="500"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="cAdCost">광고비</label>
+                <div class="input-wrap"><input id="cAdCost" data-cbind="adCost" inputmode="numeric" value="0"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="cReturnRate">반품률</label>
+                <div class="input-wrap"><input id="cReturnRate" data-cbind="returnRate" inputmode="decimal" value="3"><span class="unit">%</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cVat">부가세 과세 유형</label>
+              <select id="cVat" data-cbind="vatRegime"></select>
+            </div>
+          </form>
+          <div class="card">
+            <div class="kpi-hero" id="compareHero" style="border-radius:var(--radius) var(--radius) 0 0">
+              <div class="label">이 조건에서 가장 유리한 채널</div>
+              <div class="value" id="compareBest">—</div>
+              <div class="sub" id="compareBestSub">—</div>
+            </div>
+            <div class="table-wrap" style="border:0;border-radius:0">
+              <table id="compareTable">
+                <thead><tr><th>채널</th><th class="num">정산액</th><th class="num">수수료율</th><th class="num">순이익</th><th class="num">마진율</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="card-pad">
+              <p class="hint mb0">순이익은 원가·배송비·포장·광고·반품 손실·부가세 예수금을 모두 반영한 값입니다. 쿠팡 월 서비스 이용료(매출 100만원 이상 55,000원)는 ‘월 손익’에서 반영됩니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 월 손익 -->
+      <div class="tabpanel card-pad" id="panel-monthly" role="tabpanel" aria-labelledby="tab-monthly" hidden>
+        <div class="print-only mb2">
+          <h2 style="margin:0">월 손익 리포트</h2>
+          <p class="tiny muted" style="margin:4px 0 0">정산한장 · 출력일 <span id="printDate">—</span></p>
+        </div>
+        <p class="muted no-print" style="margin-top:0">채널별 월 매출을 넣으면 수수료·원가·반품·광고·고정비를 반영한 월 손익과 손익분기 매출을 계산합니다.</p>
+        <div class="split">
+          <form id="monthlyForm" autocomplete="off">
+            <div class="field">
+              <div class="label">채널별 월 매출 <span class="chip">부가세 포함</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>채널</th><th class="num">월 매출</th><th></th></tr></thead>
+                  <tbody id="monthlyRows"></tbody>
+                </table>
+              </div>
+              <button type="button" class="btn ghost small mt1" id="addMonthRow">+ 채널 추가</button>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="mCostRate">원가율 <small class="muted">(매출 대비)</small></label>
+                <div class="input-wrap"><input id="mCostRate" data-mbind="costRate" inputmode="decimal" value="40"><span class="unit">%</span></div>
+              </div>
+              <div class="field">
+                <label for="mAov">객단가</label>
+                <div class="input-wrap"><input id="mAov" data-mbind="aov" inputmode="numeric" value="30,000"><span class="unit">원</span></div>
+              </div>
+            </div>
+            <div class="row-3">
+              <div class="field">
+                <label for="mReturnRate">반품률</label>
+                <div class="input-wrap"><input id="mReturnRate" data-mbind="returnRate" inputmode="decimal" value="3"><span class="unit">%</span></div>
+              </div>
+              <div class="field">
+                <label for="mReturnUnitLoss">반품 1건 손실</label>
+                <div class="input-wrap"><input id="mReturnUnitLoss" data-mbind="returnUnitLoss" inputmode="numeric" placeholder="왕복 6,000" value="6,000"><span class="unit">원</span></div>
+              </div>
+              <div class="field">
+                <label for="mAd">월 광고비</label>
+                <div class="input-wrap"><input id="mAd" data-mbind="adSpend" inputmode="numeric" value="0"><span class="unit">원</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="label">월 고정비 <span class="chip">임대료·인건비·구독 등</span></div>
+              <div id="fixedRows"></div>
+              <button type="button" class="btn ghost small mt1" id="addFixedBtn">+ 고정비 추가</button>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="mVat">부가세 과세 유형</label>
+                <select id="mVat" data-mbind="vatRegime"></select>
+              </div>
+              <div class="field">
+                <label for="mTargetProfit">목표 월 이익</label>
+                <div class="input-wrap"><input id="mTargetProfit" data-mbind="targetProfit" inputmode="numeric" value="3,000,000"><span class="unit">원</span></div>
+              </div>
+            </div>
+          </form>
+
+          <div class="card result-card" aria-live="polite">
+            <div class="kpi-hero" id="monthlyHero">
+              <div class="label">월 영업이익 <span style="opacity:.8">(부가세 예수금 차감 전)</span></div>
+              <div class="value tnum" id="monthlyOperating">—</div>
+              <div class="sub" id="monthlyOperatingSub">—</div>
+            </div>
+            <div class="mini-kpis mt2">
+              <div class="mini-kpi"><div class="label">월 매출</div><div class="value tnum" id="monthlySales">—</div></div>
+              <div class="mini-kpi"><div class="label">부가세 예수금</div><div class="value tnum" id="monthlyVat">—</div></div>
+              <div class="mini-kpi"><div class="label">손익분기 매출</div><div class="value tnum" id="monthlyBep">—</div></div>
+              <div class="mini-kpi"><div class="label">하루 필요 매출</div><div class="value tnum" id="monthlyBepDay">—</div></div>
+            </div>
+            <div class="chart" id="monthlyChart"></div>
+            <ul class="kpi-list" id="monthlyList"></ul>
+            <div class="card-pad" style="padding-top:0">
+              <div class="note" id="monthlyNote"></div>
+              <div class="table-wrap">
+                <table id="monthlyTable">
+                  <thead><tr><th>채널</th><th class="num">매출</th><th class="num">수수료</th><th class="num">실효율</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="btn-row mt2">
+                <button class="btn ghost" type="button" id="monthlyPrint">월간 리포트 인쇄·PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 정산 대조 -->
+      <div class="tabpanel card-pad" id="panel-reconcile" role="tabpanel" aria-labelledby="tab-reconcile" hidden>
+        <p class="muted" style="margin-top:0">
+          판매자센터에서 내려받은 정산내역 CSV를 넣으면 주문별 <b>기대 정산액</b>과 <b>실제 입금액</b>의 차이를 찾아 줍니다.
+          파일은 브라우저 안에서만 읽고 어디에도 전송하지 않습니다.
+        </p>
+        <div class="split">
+          <div>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="CSV 파일 선택 또는 끌어다 놓기">
+              <strong>CSV 파일을 끌어다 놓거나 눌러서 선택</strong>
+              <span class="muted">주문번호·판매가·정산액 열이 있으면 됩니다</span>
+              <input type="file" id="fileInput" accept=".csv,text/csv" class="sr-only">
+            </div>
+            <div class="btn-row mt1">
+              <button type="button" class="btn ghost small" id="loadSample">예시 데이터로 해보기</button>
+              <button type="button" class="btn ghost small" id="pasteCsvBtn">붙여넣기로 입력</button>
+              <button type="button" class="btn ghost small hidden" id="clearCsv">비우기</button>
+            </div>
+            <textarea id="csvPaste" class="hidden mt1" rows="6" placeholder="엑셀에서 복사한 표를 그대로 붙여넣으세요 (첫 줄이 머리글)"></textarea>
+
+            <div id="mapBox" class="card card-pad mt2 hidden">
+              <h3 class="mt0">열 맞추기</h3>
+              <div class="row">
+                <div class="field">
+                  <label for="mapId">주문번호 열</label>
+                  <select id="mapId" data-map="id"></select>
+                </div>
+                <div class="field">
+                  <label for="mapDate">날짜 열 <small class="muted">(선택)</small></label>
+                  <select id="mapDate" data-map="date"></select>
+                </div>
+              </div>
+              <div class="row-3">
+                <div class="field">
+                  <label for="mapPrice">판매가 열</label>
+                  <select id="mapPrice" data-map="price"></select>
+                </div>
+                <div class="field">
+                  <label for="mapShipping">배송비 열 <small class="muted">(선택)</small></label>
+                  <select id="mapShipping" data-map="shipping"></select>
+                </div>
+                <div class="field">
+                  <label for="mapActual">실제 정산액 열</label>
+                  <select id="mapActual" data-map="actual"></select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="rChannel">채널</label>
+                  <select id="rChannel"></select>
+                </div>
+                <div class="field">
+                  <label for="rTolerance">허용 차액 <small class="muted">(이보다 크면 표시)</small></label>
+                  <div class="input-wrap"><input id="rTolerance" inputmode="numeric" value="100"><span class="unit">원</span></div>
+                </div>
+              </div>
+              <button type="button" class="btn block" id="runReconcile">대조 실행</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="kpi-hero" id="reconHero" style="border-radius:var(--radius) var(--radius) 0 0;background:linear-gradient(160deg,#334155,#64748b)">
+              <div class="label">대조 결과</div>
+              <div class="value" id="reconHeadline">파일을 넣어 주세요</div>
+              <div class="sub" id="reconSub">—</div>
+            </div>
+            <div class="mini-kpis mt2">
+              <div class="mini-kpi"><div class="label">건수</div><div class="value tnum" id="reconCount">—</div></div>
+              <div class="mini-kpi"><div class="label">차액 합계</div><div class="value tnum" id="reconDiff">—</div></div>
+              <div class="mini-kpi"><div class="label">실효 수수료율</div><div class="value tnum" id="reconRate">—</div></div>
+              <div class="mini-kpi"><div class="label">확인 필요</div><div class="value tnum" id="reconFlagged">—</div></div>
+            </div>
+            <div class="card-pad" style="padding-top:0">
+              <div class="btn-row mb2">
+                <button class="btn small" type="button" id="exportCsv" disabled>결과 CSV 내려받기</button>
+                <span class="hint" id="reconHint"></span>
+              </div>
+              <div class="table-wrap" style="max-height:420px;overflow:auto">
+                <table id="reconTable">
+                  <thead><tr><th>#</th><th>주문</th><th class="num">판매가</th><th class="num">기대</th><th class="num">실제</th><th class="num">차액</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <div>
+        <h2>계산기 하나로는 부족한 이유</h2>
+        <p>수수료율은 맞게 넣어도, 정산은 자주 어긋납니다.</p>
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="card card-pad">
+        <h3>① 정산서와 장부는 다릅니다</h3>
+        <p class="mb0">마켓이 알려 주는 ‘정산 예정액’은 반품·쿠폰·보류금이 빠지기 전 값인 경우가 많습니다. 주문 단위로 기대값과 입금액을 맞춰 봐야 차이가 보입니다.</p>
+      </div>
+      <div class="card card-pad">
+        <h3>② 부가세는 ‘남는 돈’에서 또 빠집니다</h3>
+        <p class="mb0">마진을 매출의 20%로 잡아도, 부가세 예수금까지 빼면 실제로 남는 돈은 달라집니다. 정산한장은 두 숫자를 나눠 보여 줍니다.</p>
+      </div>
+      <div class="card card-pad">
+        <h3>③ 요율은 계속 바뀝니다</h3>
+        <p class="mb0">스마트스토어는 2025년 6월 판매수수료 체계로 개편됐고, 주문관리수수료도 2025년 10월에 인하됐습니다. 요율은 출처·기준일과 함께 보여 주고 직접 고칠 수 있게 했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <div>
+        <h2>상황별 가이드</h2>
+        <p>계산식과 자주 하는 실수를 정리했습니다.</p>
+      </div>
+    </div>
+    <div class="grid grid-2">
+      <a class="card card-pad" href="guide/smartstore-settlement.html" style="display:block;color:inherit">
+        <h3>스마트스토어 정산, 어디서 빠지나</h3>
+        <p class="muted mb0">판매수수료 2.73%와 주문관리수수료 1.947%는 기준 금액이 다릅니다. 부가세 포함·별도도 다릅니다.</p>
+      </a>
+      <a class="card card-pad" href="guide/coupang-settlement.html" style="display:block;color:inherit">
+        <h3>쿠팡 수수료에 부가세가 붙는 이유</h3>
+        <p class="muted mb0">카테고리 요율 4~10.9%가 정산에서 1.1배가 되는 구조와 월 서비스 이용료.</p>
+      </a>
+      <a class="card card-pad" href="guide/vat-reserve.html" style="display:block;color:inherit">
+        <h3>부가세 예수금, 얼마를 남겨야 하나</h3>
+        <p class="muted mb0">일반과세자와 간이과세자의 계산식, 4,800만원 면제 기준, 매입세액 공제의 함정.</p>
+      </a>
+      <a class="card card-pad" href="guide/monthly-pl.html" style="display:block;color:inherit">
+        <h3>월 손익과 손익분기 매출</h3>
+        <p class="muted mb0">공헌이익으로 손익분기를 구하고, 하루에 얼마를 팔아야 하는지로 바꿔 보기.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap section narrow">
+    <h2>자주 묻는 질문</h2>
+    <details class="card card-pad mb2"><summary><b>정산 예정액과 실제 입금액이 왜 다른가요?</b></summary>
+      <p class="mt1 mb0">판매수수료·결제수수료 외에 반품·취소, 판매자 부담 쿠폰, 정산 보류금, 빠른정산 이용료, 월 서비스 이용료가 더 빠지거나, 수수료에 붙은 부가세를 매입세액으로 돌려받기 때문입니다. ④ 정산 대조에서 주문별로 확인할 수 있습니다.</p>
+    </details>
+    <details class="card card-pad mb2"><summary><b>요율은 어디서 가져왔나요?</b></summary>
+      <p class="mt1 mb0">스마트스토어는 네이버 스마트스토어 고객센터, 쿠팡은 쿠팡 마켓플레이스 공식 요율표, 부가세는 국세청 안내를 기준으로 2026년 12월 16일에 확인했습니다. 각 값은 화면에서 직접 수정할 수 있고, 실제 적용 요율은 판매자센터가 우선입니다.</p>
+    </details>
+    <details class="card card-pad mb2"><summary><b>세금 신고에 그대로 써도 되나요?</b></summary>
+      <p class="mt1 mb0">아니요. 이 도우미는 의사결정용 추정치입니다. 신고는 세무대리인이나 홈택스의 계산 결과를 기준으로 하세요. 매입세액 공제는 적격 증빙을 받은 금액만 인정됩니다.</p>
+    </details>
+    <details class="card card-pad"><summary><b>내 데이터는 어디에 저장되나요?</b></summary>
+      <p class="mt1 mb0">계산 값과 CSV는 브라우저 안에서만 처리됩니다. ‘이 설정 저장’을 누르면 이 브라우저의 로컬 저장소에 남고, 다른 기기로는 가지 않습니다.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:8px"><span class="brand-mark" aria-hidden="true">정</span><span>정산한장</span></a>
+        <div>정산·마진·부가세를 한 장으로. 무료 도구.</div>
+      </div>
+      <nav aria-label="바닥글 메뉴">
+        <a href="about.html">소개</a>
+        <a href="guide/smartstore-settlement.html">스마트스토어</a>
+        <a href="guide/coupang-settlement.html">쿠팡</a>
+        <a href="guide/vat-reserve.html">부가세</a>
+        <a href="guide/monthly-pl.html">월 손익</a>
+        <a href="privacy.html">개인정보</a>
+        <a href="terms.html">이용약관</a>
+      </nav>
+    </div>
+    <div class="disclaimer">
+      <b>알림</b> · 정산한장은 판매자센터·국세청의 공식 서비스가 아닙니다. 표시되는 요율과 계산 결과는 공개 자료를 바탕으로 한 참고값이며, 실제 정산·세금은 각 플랫폼의 정책과 세무대리인의 판단이 우선합니다. 모든 계산은 사용자의 브라우저에서만 이루어집니다.
+      <br>요율 확인일 2026-12-16 · 계산 엔진 v1.0.0
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-bar" id="mobileBarItem">
+  <div>
+    <div class="label">한 건 팔면 남는 돈</div>
+    <div class="value tnum">—</div>
+  </div>
+  <a class="btn small" href="#item">입력으로</a>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

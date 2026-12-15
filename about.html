@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소개 — 정산한장</title>
+<meta name="description" content="정산한장은 온라인 셀러와 소상공인이 매달 반복하는 정산·마진·부가세 계산을 한 화면에서 끝내도록 만든 무료 도구입니다. 요율 출처와 기준일을 함께 공개합니다.">
+<link rel="canonical" href="https://jeongsanhanjang.example/about.html">
+<meta name="theme-color" content="#0e7c66">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">정</span><span>정산한장</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html">계산기</a>
+      <a href="guide/smartstore-settlement.html">스마트스토어</a>
+      <a href="guide/coupang-settlement.html">쿠팡</a>
+      <a href="guide/vat-reserve.html">부가세</a>
+      <a href="guide/monthly-pl.html">월 손익</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="화면 테마 바꾸기">◐</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap article narrow">
+  <h1>정산한장은 무엇인가요</h1>
+  <p>판매 1건이 남기는 돈, 채널별로 어디가 유리한지, 이번 달 손익분기 매출, 부가세로 떼어 둘 금액, 정산서와 입금액이 왜 다른지 — 셀러와 매장 사장님이 매달 같은 계산을 엑셀로 반복하고 있습니다. 정산한장은 그 다섯 가지를 브라우저 한 화면에서 처리하는 무료 도구입니다.</p>
+
+  <h2>만든 방식</h2>
+  <p>회원가입도, 서버도 없습니다. 모든 계산과 CSV 분석은 방문자의 브라우저 안에서 실행되고, 어떤 매출·정산 자료도 외부로 전송되지 않습니다. 저장한 설정은 그 브라우저의 로컬 저장소에만 남습니다.</p>
+
+  <h2>숫자를 다루는 원칙</h2>
+  <ul>
+    <li><b>출처를 함께 표시합니다.</b> 수수료·세율 옆에는 근거(네이버 고객센터, 쿠팡 요율표, 국세청 안내)와 확인 날짜가 붙습니다.</li>
+    <li><b>모든 요율은 수정할 수 있습니다.</b> 프로모션, 개별 계약, 등급에 따라 실제 요율은 다릅니다. 계산기는 기본값을 제안하고, 최종 값은 판매자센터에서 확인하도록 안내합니다.</li>
+    <li><b>모르는 것은 추정이라고 밝힙니다.</b> 세금·정산 결과는 의사결정용 추정치이며, 공식 정산 내역과 세무 신고가 우선합니다.</li>
+    <li><b>바뀌면 고칩니다.</b> 요율 개편(예: 스마트스토어 2025년 6월 개편, 10월 주문관리수수료 인하)은 확인 날짜와 함께 반영합니다.</li>
+  </ul>
+
+  <h2>운영</h2>
+  <p>정산한장은 1인 온라인 스튜디오에서 만들고 운영합니다. 광고·제휴로 운영비를 충당하며, 계산 기능은 무료로 제공합니다. 광고가 계산 결과에 영향을 주지 않습니다.</p>
+
+  <h2>문의</h2>
+  <p>오류 제보, 요율 변경 제보, 기능 제안은 <a href="mailto:hello@jeongsanhanjang.kr">hello@jeongsanhanjang.kr</a>로 보내 주세요. 요율 변경 제보에는 근거 화면이나 공지 링크를 함께 보내 주시면 반영이 빠릅니다.</p>
+  <p class="mt3"><a class="btn" href="index.html">계산기로 가기</a></p>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="바닥글 메뉴"><a href="index.html">계산기</a><a href="about.html">소개</a><a href="privacy.html">개인정보</a><a href="terms.html">이용약관</a></nav>
+    <div class="disclaimer">정산한장은 판매자센터·국세청의 공식 서비스가 아닙니다. 계산 결과는 참고용 추정입니다.</div>
+  </div>
+</footer>
+<script>document.getElementById('themeToggle').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme');document.documentElement.setAttribute('data-theme',c==='dark'?'light':'dark');try{localStorage.setItem('settleone.v1.theme',c==='dark'?'light':'dark')}catch(e){}});try{var t=localStorage.getItem('settleone.v1.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</body>
+</html>

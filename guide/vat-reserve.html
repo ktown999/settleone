@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부가세 예수금 계산 — 일반과세 10%, 간이과세 1.5~4% (2026)</title>
+<meta name="description" content="매출에서 얼마를 부가세로 떼어 둬야 할까요. 일반과세자는 매출세액에서 매입세액을 빼고, 간이과세자는 공급대가×업종별 부가가치율×10%에서 매입액 0.5%를 뺍니다. 국세청 기준으로 계산하고 매달 남겨 둘 금액을 확인하세요.">
+<link rel="canonical" href="https://jeongsanhanjang.example/guide/vat-reserve.html">
+<meta name="theme-color" content="#0e7c66">
+<meta property="og:title" content="부가세 예수금: 매달 얼마를 남겨야 하나">
+<meta property="og:description" content="일반과세·간이과세 계산식과 자주 하는 실수, 4,800만원 면제 기준까지.">
+<meta property="og:image" content="../assets/img/og-cover.png">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"간이과세자는 부가세를 얼마나 내나요?","acceptedAnswer":{"@type":"Answer","text":"납부세액 = 공급대가 × 업종별 부가가치율(15~40%) × 10% − 매입액(공급대가) × 0.5%입니다. 소매업·음식점업은 부가가치율 15%로 매출의 1.5% 수준입니다."}},
+{"@type":"Question","name":"매출이 4,800만원이 안 되면 신고하지 않아도 되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 간이과세자 납부의무만 면제될 뿐 신고는 해야 합니다. 신고하지 않으면 무신고 가산세가 붙습니다."}},
+{"@type":"Question","name":"매입세액은 무엇이든 공제되나요?","acceptedAnswer":{"@type":"Answer","text":"일반과세자는 세금계산서·신용카드전표 등 적격 증빙을 받은 매입만 공제됩니다. 간이과세자는 매입액의 0.5%만 공제되고 환급은 없습니다."}}]}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">정</span><span>정산한장</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="../index.html">계산기</a>
+      <a href="smartstore-settlement.html">스마트스토어</a>
+      <a href="coupang-settlement.html">쿠팡</a>
+      <a href="vat-reserve.html" aria-current="page">부가세</a>
+      <a href="monthly-pl.html">월 손익</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="화면 테마 바꾸기">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article narrow">
+  <p class="updated">기준 2026-12-16 · 근거: 국세청 부가가치세 안내(세율·간이과세)</p>
+  <h1>부가세 예수금: 매달 얼마를 남겨야 할까</h1>
+  <p class="lede">부가세는 내 돈이 아니라 손님이 낸 세금을 잠시 맡아 두는 돈입니다. 신고 때 한꺼번에 내면 통장이 비어 버리므로, 매달 매출에서 미리 떼어 두는 금액을 ‘예수금’이라고 부릅니다. 계산식은 과세 유형에 따라 완전히 다릅니다.</p>
+
+  <div class="card card-pad mt2" data-widget="vat">
+    <h3 class="mt0">바로 계산해 보기</h3>
+    <div class="row">
+      <div class="field"><label for="v-rev">기간 매출 (부가세 포함)</label><div class="input-wrap"><input id="v-rev" inputmode="numeric" data-w="revenue" value="11,000,000"><span class="unit">원</span></div></div>
+      <div class="field"><label for="v-pur">기간 매입 (부가세 포함)</label><div class="input-wrap"><input id="v-pur" inputmode="numeric" data-w="purchases" value="5,500,000"><span class="unit">원</span></div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="v-reg">과세 유형</label>
+        <select id="v-reg" data-w="regime">
+          <option value="general">일반과세자</option>
+          <option value="simple">간이과세자</option>
+          <option value="exempt">면세</option>
+        </select>
+      </div>
+      <div class="field"><label for="v-vr">업종(간이과세)</label>
+        <select id="v-vr" data-w="valueRate">
+          <option value="15">소매·음식점 (15%)</option>
+          <option value="20">제조·농림어 (20%)</option>
+          <option value="25">숙박 (25%)</option>
+          <option value="30">건설·운수·정보통신·기타 서비스 (30%)</option>
+          <option value="40">금융·전문·부동산 (40%)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card" data-w-out style="box-shadow:none"></div>
+  </div>
+
+  <h2>1. 일반과세자: 매출세액 − 매입세액</h2>
+  <p>공급대가(부가세 포함 금액)를 1.1로 나눈 값이 공급가액이고, 그 10%가 매출세액입니다. 여기서 매입세액을 뺀 금액이 납부할 세금입니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>항목</th><th class="num">계산</th><th class="num">금액</th></tr></thead>
+      <tbody>
+        <tr><td>매출 (부가세 포함)</td><td class="num">—</td><td class="num">11,000,000원</td></tr>
+        <tr><td>매출세액</td><td class="num">11,000,000 ÷ 1.1 × 10%</td><td class="num">1,000,000원</td></tr>
+        <tr><td>매입세액</td><td class="num">5,500,000 ÷ 1.1 × 10%</td><td class="num">-500,000원</td></tr>
+        <tr><td><b>납부세액</b></td><td class="num">1,000,000 − 500,000</td><td class="num"><b>500,000원</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>매달 남겨 둘 금액은 <b>(매출 − 매입) × 9.09%</b>로 계산하면 편합니다. 위 예시에서 550만원 × 9.09% ≈ 50만원입니다. 매입 증빙을 못 받은 지출(적격증빙 없는 식대, 간이과세자·면세사업자에게서 받은 영수증 등)은 공제되지 않으니, 그만큼 예수금이 늘어납니다.</p>
+
+  <h2>2. 간이과세자: 공급대가 × 부가가치율 × 10% − 매입 0.5%</h2>
+  <p>직전 연도 공급대가가 1억 400만원 미만인 개인사업자(부동산임대업·과세유흥장소는 4,800만원 미만)가 대상입니다. 매출 전체에 10%를 매기는 게 아니라, 업종별 부가가치율만큼만 과세합니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>업종</th><th class="num">부가가치율</th><th class="num">매출 대비 실효 세율</th></tr></thead>
+      <tbody>
+        <tr><td>소매업 · 음식점업 · 재생용 재료 판매</td><td class="num">15%</td><td class="num">1.5%</td></tr>
+        <tr><td>제조업 · 농림어업 · 소화물 운송</td><td class="num">20%</td><td class="num">2.0%</td></tr>
+        <tr><td>숙박업</td><td class="num">25%</td><td class="num">2.5%</td></tr>
+        <tr><td>건설업 · 운수창고업 · 정보통신업 · 기타 서비스업</td><td class="num">30%</td><td class="num">3.0%</td></tr>
+        <tr><td>금융·보험 · 전문과학기술 · 부동산 관련</td><td class="num">40%</td><td class="num">4.0%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>여기서 매입액(공급대가)의 0.5%를 공제합니다. 일반과세자처럼 매입세액을 전액 돌려받는 구조가 아니고, <b>환급도 없습니다</b>. 연 공급대가 4,800만원 미만이면 납부는 면제되지만 신고는 해야 합니다.</p>
+
+  <h2>3. 매달 떼어 두는 금액 정하기</h2>
+  <ol>
+    <li>이번 달 매출(부가세 포함)과 매입 증빙 금액을 적습니다.</li>
+    <li>위 계산식으로 이번 달 예수금을 구합니다.</li>
+    <li>매출의 10%를 무조건 떼는 대신, 실제 예수금만 별도 통장에 옮깁니다. 일반과세자는 매입이 많을수록 예수금이 줄어듭니다.</li>
+    <li>신고 일정(일반과세자 1월·7월 확정신고, 간이과세자 1월)에 맞춰 부족분이 없는지 확인합니다.</li>
+  </ol>
+  <p class="note warn"><span class="ico">!</span><div>부가세 예수금을 <b>마진에서 빼지 않고</b> “남는 돈”으로 착각하는 것이 가장 흔한 실수입니다. 판매가 30,000원, 원가 15,000원이면 마진은 15,000원처럼 보이지만, 부가세 예수금 1,300~2,700원이 빠지면 실제 이익은 그만큼 줄어듭니다. <a href="../index.html#item">한 건 정산 계산기</a>는 두 숫자를 나눠서 보여 줍니다.</div></p>
+
+  <h2>4. 자주 하는 실수</h2>
+  <ul>
+    <li><b>매출을 공급가액으로 착각</b> — 카드전표·정산서에는 보통 부가세 포함 금액이 찍힙니다. 1.1로 나눠야 과세표준이 됩니다.</li>
+    <li><b>수수료 부가세를 빼먹음</b> — 마켓 수수료에도 부가세가 붙고, 일반과세자는 이를 매입세액으로 공제받습니다. 정산에서 3%가 빠지고 신고에서 0.27%p를 돌려받는 구조입니다.</li>
+    <li><b>간이과세자인데 매입세액 공제를 기대함</b> — 간이과세자는 매입액의 0.5%만 공제되고 환급이 없습니다. 초기 설비 투자가 크면 일반과세가 유리할 수 있습니다.</li>
+    <li><b>면제 = 신고 안 함으로 오해</b> — 납부 면제와 신고 의무는 다릅니다.</li>
+  </ul>
+
+  <h2>자주 묻는 질문</h2>
+  <details class="card card-pad mb2"><summary><b>부가세를 매달 내나요?</b></summary><p class="mt1 mb0">개인사업자는 분기 예정고지와 반기 확정신고 구조입니다. 매달 내는 것이 아니라, 신고 때 내도록 매달 예수금을 쌓아 두는 것입니다.</p></details>
+  <details class="card card-pad mb2"><summary><b>간이과세에서 일반과세로 언제 바뀌나요?</b></summary><p class="mt1 mb0">직전 연도 공급대가가 1억 400만원 이상이면 다음 해 7월 1일부터 자동으로 일반과세자가 됩니다. 이때 1~6월분을 7월 25일까지 별도로 신고해야 합니다.</p></details>
+  <details class="card card-pad"><summary><b>이 계산 결과를 신고에 그대로 써도 되나요?</b></summary><p class="mt1 mb0">아니요. 의사결정용 추정치입니다. 실제 신고는 홈택스 신고서와 세무대리인 검토를 기준으로 하세요.</p></details>
+
+  <p class="mt3"><a class="btn" href="../index.html#monthly">월 손익에 반영해 보기</a></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="바닥글 메뉴"><a href="../index.html">계산기</a><a href="../about.html">소개</a><a href="../privacy.html">개인정보</a><a href="../terms.html">이용약관</a></nav>
+    <div class="disclaimer">세금 계산은 참고용 추정입니다. 신고·납부는 국세청 안내와 세무대리인 판단이 우선합니다. 기준 2026-12-16.</div>
+  </div>
+</footer>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/widget.js"></script>
+<script>document.getElementById('themeToggle').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme');document.documentElement.setAttribute('data-theme',c==='dark'?'light':'dark');try{localStorage.setItem('settleone.v1.theme',c==='dark'?'light':'dark')}catch(e){}});try{var t=localStorage.getItem('settleone.v1.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b3d33"/>
+      <stop offset="1" stop-color="#0e7c66"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".06"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1080" cy="80" r="220" fill="#12a184" opacity=".18"/>
+  <circle cx="90" cy="600" r="180" fill="#12a184" opacity=".12"/>
+  <g transform="translate(72,66)">
+    <rect width="56" height="56" rx="14" fill="#ffffff" opacity=".95"/>
+    <text x="28" y="39" font-family="Noto Sans CJK KR, sans-serif" font-size="30" font-weight="700" fill="#0e7c66" text-anchor="middle">정</text>
+    <text x="74" y="39" font-family="Noto Sans CJK KR, sans-serif" font-size="30" font-weight="700" fill="#ffffff">정산한장</text>
+  </g>
+  <text x="72" y="250" font-family="Noto Sans CJK KR, sans-serif" font-size="64" font-weight="800" fill="#ffffff">매달 정산·수수료·부가세를</text>
+  <text x="72" y="330" font-family="Noto Sans CJK KR, sans-serif" font-size="64" font-weight="800" fill="#9ff0d8">한 장으로.</text>
+  <text x="72" y="400" font-family="Noto Sans CJK KR, sans-serif" font-size="26" fill="#d7f3ea">한 건 정산 · 채널 비교 · 월 손익 · 부가세 예수금 · 정산내역 CSV 대조</text>
+  <g transform="translate(72,450)">
+    <rect width="360" height="96" rx="16" fill="url(#card)" stroke="#ffffff" stroke-opacity=".2"/>
+    <text x="26" y="38" font-family="Noto Sans CJK KR, sans-serif" font-size="18" fill="#d7f3ea">한 건 팔면 남는 돈</text>
+    <text x="26" y="76" font-family="Noto Sans CJK KR, sans-serif" font-size="34" font-weight="800" fill="#ffffff">13,906원</text>
+    <rect x="400" y="0" width="360" height="96" rx="16" fill="url(#card)" stroke="#ffffff" stroke-opacity=".2"/>
+    <text x="426" y="38" font-family="Noto Sans CJK KR, sans-serif" font-size="18" fill="#d7f3ea">부가세 예수금</text>
+    <text x="426" y="76" font-family="Noto Sans CJK KR, sans-serif" font-size="34" font-weight="800" fill="#ffffff">1,760원</text>
+  </g>
+  <text x="1128" y="590" font-family="Noto Sans CJK KR, sans-serif" font-size="20" fill="#bfeee2" text-anchor="end">무료 · 회원가입 없음 · 파일은 브라우저에서만</text>
+</svg>

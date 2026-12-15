@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>월 손익·손익분기 매출 계산 — 하루에 얼마를 팔아야 남는가</title>
+<meta name="description" content="수수료·원가·반품·광고·고정비를 반영해 월 영업이익과 손익분기 매출을 계산합니다. 공헌이익률로 ‘하루 얼마’까지 바꿔 보는 방법과, 광고비를 변동비로 볼지 고정비로 볼지에 따른 차이를 정리했습니다.">
+<link rel="canonical" href="https://jeongsanhanjang.example/guide/monthly-pl.html">
+<meta name="theme-color" content="#0e7c66">
+<meta property="og:title" content="월 손익과 손익분기 매출: 하루 얼마를 팔아야 하나">
+<meta property="og:description" content="공헌이익으로 손익분기를 구하고 하루 목표로 바꾸는 방법.">
+<meta property="og:image" content="../assets/img/og-cover.png">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"손익분기 매출은 어떻게 구하나요?","acceptedAnswer":{"@type":"Answer","text":"고정비 ÷ 공헌이익률입니다. 공헌이익률은 (매출 − 수수료 − 원가 − 반품손실 − 광고비) ÷ 매출입니다."}},
+{"@type":"Question","name":"광고비는 고정비인가요 변동비인가요?","acceptedAnswer":{"@type":"Answer","text":"매출에 비례해 집행하면 변동비(공헌이익에서 차감)로, 매달 정해진 금액을 쓰면 고정비로 넣습니다. 어느 쪽으로 넣든 손익분기 매출은 같지만, 매출이 변할 때 이익이 움직이는 폭이 달라집니다."}},
+{"@type":"Question","name":"부가세는 손익에 어떻게 반영하나요?","acceptedAnswer":{"@type":"Answer","text":"매출·비용에서 부가세를 제외한 공급가액으로 손익을 계산하고, 부가세 예수금은 별도 항목으로 빼서 ‘실제 남는 현금’을 확인합니다."}}]}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">정</span><span>정산한장</span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="../index.html">계산기</a>
+      <a href="smartstore-settlement.html">스마트스토어</a>
+      <a href="coupang-settlement.html">쿠팡</a>
+      <a href="vat-reserve.html">부가세</a>
+      <a href="monthly-pl.html" aria-current="page">월 손익</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="화면 테마 바꾸기">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article narrow">
+  <p class="updated">기준 2026-12-16</p>
+  <h1>월 손익과 손익분기 매출: 하루 얼마를 팔아야 남는가</h1>
+  <p class="lede">매출이 늘었는데 통장은 그대로인 이유는 대개 변동비 구조 때문입니다. 수수료·원가·반품·광고를 뺀 <b>공헌이익</b>이 고정비를 넘어야 이익이 남습니다. 이 계산만 되면 “이번 달 얼마를 팔아야 하는가”가 숫자 하나로 나옵니다.</p>
+
+  <div class="card card-pad mt2" data-widget="pl">
+    <h3 class="mt0">바로 계산해 보기</h3>
+    <div class="row">
+      <div class="field"><label for="p-sales">월 매출</label><div class="input-wrap"><input id="p-sales" inputmode="numeric" data-w="sales" value="10,000,000"><span class="unit">원</span></div></div>
+      <div class="field"><label for="p-fee">실효 수수료율</label><div class="input-wrap"><input id="p-fee" inputmode="decimal" data-w="feeRate" value="5"><span class="unit">%</span></div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="p-cost">원가율 (매출 대비)</label><div class="input-wrap"><input id="p-cost" inputmode="decimal" data-w="costRate" value="40"><span class="unit">%</span></div></div>
+      <div class="field"><label for="p-ad">월 광고비</label><div class="input-wrap"><input id="p-ad" inputmode="numeric" data-w="ad" value="500,000"><span class="unit">원</span></div></div>
+    </div>
+    <div class="field"><label for="p-fixed">월 고정비 (임대료·인건비·구독)</label><div class="input-wrap"><input id="p-fixed" inputmode="numeric" data-w="fixed" value="2,000,000"><span class="unit">원</span></div></div>
+    <div class="card" data-w-out style="box-shadow:none"></div>
+  </div>
+
+  <h2>1. 공헌이익과 손익분기</h2>
+  <ul>
+    <li><b>공헌이익</b> = 매출 − 수수료 − 원가 − 반품손실 − 광고비</li>
+    <li><b>공헌이익률</b> = 공헌이익 ÷ 매출</li>
+    <li><b>손익분기 매출</b> = 고정비 ÷ 공헌이익률</li>
+  </ul>
+  <p>예를 들어 월 매출 1,000만원, 실효 수수료율 5%, 원가율 40%, 광고비 50만원, 고정비 200만원이면 이렇게 됩니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>항목</th><th class="num">금액</th></tr></thead>
+      <tbody>
+        <tr><td>매출</td><td class="num">10,000,000원</td></tr>
+        <tr><td>수수료 (5%)</td><td class="num">-500,000원</td></tr>
+        <tr><td>원가 (매출의 40%를 공급가액 기준으로)</td><td class="num">-3,636,364원</td></tr>
+        <tr><td>광고비</td><td class="num">-500,000원</td></tr>
+        <tr><td><b>공헌이익</b> (53.6%)</td><td class="num"><b>5,363,636원</b></td></tr>
+        <tr><td>고정비</td><td class="num">-2,000,000원</td></tr>
+        <tr><td><b>영업이익</b></td><td class="num"><b>3,363,636원</b></td></tr>
+        <tr><td>손익분기 매출</td><td class="num">3,728,814원 (하루 약 124,000원)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>즉 매출 372만원이 본전이고, 1,000만원을 팔면 336만원이 남습니다. 반대로 말하면 매출이 30% 줄어도 여전히 흑자라는 뜻입니다. 이 여유가 얼마인지가 가격 인상·광고 확대를 결정하는 근거가 됩니다.</p>
+
+  <h2>2. 광고비를 어디에 넣을까</h2>
+  <p>매출에 비례해 집행하는 광고(ROAS 기준 집행)는 변동비로, 매달 고정 금액을 쓰는 광고는 고정비로 넣습니다. 손익분기 매출 자체는 같지만, <b>매출 변동에 대한 이익 민감도</b>가 달라집니다. 광고를 변동비로 넣으면 매출이 줄 때 광고비도 줄어 방어력이 생깁니다.</p>
+  <p class="note"><span class="ico">i</span><div>광고 손익분기의 다른 이름이 ‘허용 ROAS’입니다. 공헌이익률이 53.6%라면, 광고비를 1원 쓸 때 매출이 약 1.87원 이상 나와야 본전입니다(ROAS 187%).</div></p>
+
+  <h2>3. 반품률을 빼먹으면 생기는 일</h2>
+  <p>반품 1건은 매출이 사라지는 것뿐 아니라 왕복 배송비와 다시 팔 수 없게 된 포장 비용이 남습니다. 반품률 5%, 반품 1건당 손실 6,000원, 월 300건이면 매달 9만원이 조용히 새어 나갑니다. 월 손익 계산기에 반품률과 건당 손실을 넣으면 공헌이익에서 자동으로 차감됩니다.</p>
+
+  <h2>4. 부가세까지 반영한 ‘진짜 남는 돈’</h2>
+  <p>영업이익은 부가세 예수금을 빼기 전 숫자입니다. 일반과세자라면 매출세액에서 매입세액을 뺀 금액을 별도로 떼어 둬야 하므로, 통장에 실제로 남는 돈은 그만큼 적습니다. <a href="vat-reserve.html">부가세 예수금 계산</a>에서 확인하고, <a href="../index.html#monthly">월 손익 계산기</a>에서는 두 숫자를 함께 보여 줍니다.</p>
+
+  <h2>자주 묻는 질문</h2>
+  <details class="card card-pad mb2"><summary><b>매출이 0이면 손익분기 계산이 안 되나요?</b></summary><p class="mt1 mb0">공헌이익률을 먼저 구해야 하므로, 실제 매출 한 달 치를 기준으로 계산합니다. 신규 매장이면 비슷한 업종의 실효 수수료율과 원가율로 가정해 보세요.</p></details>
+  <details class="card card-pad mb2"><summary><b>고정비에 대표 급여도 넣나요?</b></summary><p class="mt1 mb0">넣는 것을 권합니다. 대표 인건비를 빼면 실제보다 이익이 커 보이고, 손익분기 판단이 낙관적으로 기울기 때문입니다.</p></details>
+  <details class="card card-pad"><summary><b>채널별로 따로 봐야 하나요?</b></summary><p class="mt1 mb0">네. 채널마다 수수료율과 반품률이 달라 공헌이익률이 다릅니다. 월 손익 계산기의 채널별 표에서 어느 채널이 이익에 기여하는지 확인하세요.</p></details>
+
+  <p class="mt3"><a class="btn" href="../index.html#monthly">월 손익 계산하기</a></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="바닥글 메뉴"><a href="../index.html">계산기</a><a href="../about.html">소개</a><a href="../privacy.html">개인정보</a><a href="../terms.html">이용약관</a></nav>
+    <div class="disclaimer">계산 결과는 참고용 추정입니다. 실제 손익은 회계 장부와 세무 신고 자료가 우선합니다. 기준 2026-12-16.</div>
+  </div>
+</footer>
+<script src="../assets/js/engine.js"></script>
+<script src="../assets/js/widget.js"></script>
+<script>document.getElementById('themeToggle').addEventListener('click',function(){var c=document.documentElement.getAttribute('data-theme');document.documentElement.setAttribute('data-theme',c==='dark'?'light':'dark');try{localStorage.setItem('settleone.v1.theme',c==='dark'?'light':'dark')}catch(e){}});try{var t=localStorage.getItem('settleone.v1.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</body>
+</html>
