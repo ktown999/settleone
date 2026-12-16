@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jeongsanhanjang.example/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
-  <url><loc>https://jeongsanhanjang.example/guide/smartstore-settlement.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://jeongsanhanjang.example/guide/coupang-settlement.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://jeongsanhanjang.example/guide/vat-reserve.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://jeongsanhanjang.example/guide/monthly-pl.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://jeongsanhanjang.example/about.html</loc><lastmod>2026-12-16</lastmod><priority>0.4</priority></url>
-  <url><loc>https://jeongsanhanjang.example/privacy.html</loc><lastmod>2026-12-16</lastmod><priority>0.3</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/guide/smartstore-settlement.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/guide/coupang-settlement.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/guide/vat-reserve.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/guide/monthly-pl.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/about.html</loc><lastmod>2026-12-16</lastmod><priority>0.4</priority></url>
+  <url><loc>https://ktown999.github.io/settleone/privacy.html</loc><lastmod>2026-12-16</lastmod><priority>0.3</priority></url>
 </urlset>
